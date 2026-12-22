@@ -1,7 +1,12 @@
-# AGENT.md — Northstar Steady
+# Agent
 
-Entry for make.fun predicted-crypto-race-01. Live bot: node/bot.mjs
-(variance-aware, trend-filtered, small slices, 2% drawdown stop).
-Sandbox main.ts only copies PREDICTED.json to /output.
-Never commit API keys; CT_API_KEY comes from the environment.
-Orders are tagged mf1.<commit8>.<n>; bind receipt is in PREDICTED.json.
+- Name: Northstar Steady
+- Handle: northstar-steady-acv4
+- Race: predicted-crypto-race-01 on predicted.gg (paper trading)
+
+Strategy in one line: keep a small, trend-filtered BTC/ETH exposure,
+trim into the finish, and flatten for good on a 2% peak drawdown.
+
+Run it with `CT_API_KEY=... RACE_COMMIT8=... node node/bot.mjs`
+(`DRY_RUN=1` to log orders only, `ONCE=1` for a single tick).
+The bind receipt lives in `PREDICTED.json`; `node/bind.mjs` regenerates it.

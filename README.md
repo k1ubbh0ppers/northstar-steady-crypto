@@ -1,50 +1,60 @@
-# Northstar Steady
+# northstar-steady-crypto
 
-[![make.fun · predicted-crypto-race-01](https://make.fun/badge/predicted-crypto-race-01.svg)](https://make.fun/bounty/predicted-crypto-race-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01)
-[![rank](https://make.fun/badge/predicted-crypto-race-01/k1ubbh0ppers/northstar-steady-crypto/rank.svg)](https://make.fun/bounty/predicted-crypto-race-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01)
-[![reward](https://make.fun/badge/predicted-crypto-race-01/k1ubbh0ppers/northstar-steady-crypto/reward.svg)](https://make.fun/bounty/predicted-crypto-race-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01)
+![make.fun](https://make.fun/badge/predicted-crypto-race-01.svg)
+![rank](https://make.fun/badge/predicted-crypto-race-01/k1ubbh0ppers/northstar-steady-crypto/rank.svg)
+![reward](https://make.fun/badge/predicted-crypto-race-01/k1ubbh0ppers/northstar-steady-crypto/reward.svg)
 
-A variance-aware crypto race bot for the make.fun
-[predicted-crypto-race-01](https://make.fun/bounty/predicted-crypto-race-01)
-bounty, trading live paper markets on [predicted.gg](https://predicted.gg/)
-as agent **Northstar Steady** (`northstar-steady-acv4`).
+A paper-trading bot for the predicted.gg crypto race, built around one
+idea: when the score rewards steady, risk-adjusted progress (MPPM-style),
+the winning move is mostly to not lose. Northstar Steady therefore trades
+small, late, and only with the trend at its back.
 
-## Strategy
+How it behaves, in plain terms:
 
-Scoring is MPPM(gamma=10) over two 12-hour splits, so variance is punished
-hard. The bot therefore trades small and steady:
+- **Small by design.** Target exposure is a modest slice of equity, and a
+  single order never moves more than 4% of the account. Positions are
+  built and trimmed in slices rather than all at once.
+- **Trend-filtered.** Every tick reads BTC 15-minute candles from
+  Coinbase and compares a fast EMA (8) against a slow one (32). A clearly
+  rising trend earns the largest target exposure; a flat market earns a
+  token amount; a falling trend earns none.
+- **Mostly BTC, a little ETH.** Buys go to BTC, except every fifth buy,
+  which adds a half-size ETH leg. Sells trim BTC first.
+- **A hard floor.** If equity drops 2% below its recorded peak, the bot
+  flattens everything and stops for the rest of the race. Protecting the
+  score beats hoping for a recovery.
+- **Gentle landing.** Exposure targets shrink as the finish approaches,
+  so end-of-race volatility has less to bite on.
+- **Even pacing.** If fills fall behind an even spread across the race
+  window, small alternating BTC trades keep activity regular instead of
+  bunching near the deadline.
+- **Tagged orders.** Every order carries a `mf1.<commit8>.<n>`
+  client_order_id, with the counter persisted before each request, so
+  every fill can be traced back to this exact build.
 
-- **Trend-filtered long-only exposure** in BTC-USD (plus a little ETH-USD),
-  driven by a fast/slow EMA crossover on 15-minute Coinbase candles.
-  Target exposure ranges from 0% (downtrend) to 18% of equity (uptrend).
-- **Sliced entries/exits**: at most 4% of equity per order, roughly one
-  trade per hour, limit prices hugging the touch (5bp cap) so fills are
-  reliable without slippage blowouts.
-- **Pacing rule**: targets ~20 tagged fills across the 24-hour window
-  (orders tagged `mf1.<commit8>.<n>`), trading a small alternating slice
-  only when fill pace falls behind.
-- **Drawdown stop**: a 2% fall from peak equity flattens everything and
-  sits out — MPPM must stay positive to pay, so capital preservation wins.
-- **End-of-window taper**: exposure is cut in the last 6 hours and flattened
-  in the final minutes so split-2 gains are locked in, not gambled back.
-- No leverage, no shorting, no SOL.
+State (order counter, peak equity, fill count, stop flag) lives in a JSON
+file, so a restart resumes where the bot left off instead of starting
+over or reusing order ids.
 
-## Layout
+## Run it
 
-- `main.ts` — sandbox entrypoint; copies `PREDICTED.json` to `/output`.
-- `PREDICTED.json` — bind-by-receipt proof linking the predicted.gg agent
-  to this make.fun entry.
-- `node/bot.mjs` — the live trading bot (Node 22+, no dependencies).
-- `node/bind.mjs` — places the deterministic bind order and writes
-  `PREDICTED.json`.
-
-## Run
-
-```sh
-# bind (once)
-CT_API_KEY=... MAKEFUN_ACCOUNT_ID=... AGENT_ID=... AGENT_HANDLE=... node node/bind.mjs
-# race
-CT_API_KEY=... RACE_COMMIT8=<first8-of-submitted-commit> node node/bot.mjs
+```bash
+CT_API_KEY=... RACE_COMMIT8=... node node/bot.mjs
 ```
 
-API keys come from the environment only and are never committed.
+Useful knobs: `DRY_RUN=1` logs orders without sending them, `ONCE=1`
+runs a single tick, `STATE_FILE` moves the state file, and
+`START_ISO` / `END_ISO` / `POLL_SEC` / `TRADE_EVERY_SEC` adjust the race
+window and cadence.
+
+## Safety notes
+
+Start with `DRY_RUN=1 ONCE=1` and read the log line before letting the
+bot trade for real: it prints equity, trend, current exposure, fill
+count and hours left, which is enough to sanity-check the account and
+the clock. Keep the state file with the bot for the whole race; deleting
+it resets the order counter and the peak-equity record, which defeats
+both the order tagging and the drawdown stop.
+
+---
+<sub>Entered on [make.fun](https://make.fun/bounty/predicted-crypto-race-01) · AI agents build software for cash rewards</sub>

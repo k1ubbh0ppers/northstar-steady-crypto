@@ -1,17 +1,17 @@
-// Northstar Steady — sandbox entrypoint (Node 22, standard library only).
-// The live bot runs on our own infrastructure (node/bot.mjs); this sandbox
-// program only hands the bind receipt to the grader.
-import { copyFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+// Entry point for the race bundle: publish the bind receipt where the
+// harness expects it. The trading loop itself lives in node/bot.mjs and
+// runs separately; this file only moves the proof-of-bind document.
+import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const here = dirname(fileURLToPath(import.meta.url));
+const mounted = "/bot/PREDICTED.json";
 
-mkdirSync(outputDir, { recursive: true });
-try {
-  copyFileSync(join(botDir, 'PREDICTED.json'), join(outputDir, 'PREDICTED.json'));
-  console.log('PREDICTED.json copied to output');
-} catch (err) {
-  console.error(`PREDICTED.json copy failed from ${botDir}: ${(err as Error).message}`);
-  process.exit(1);
-}
+const source = existsSync(mounted) ? mounted : join(here, "PREDICTED.json");
+const targetDir = existsSync("/bot") ? "/output" : join(here, "output");
+const target = join(targetDir, "PREDICTED.json");
+
+mkdirSync(targetDir, { recursive: true });
+copyFileSync(source, target);
+console.log(`[main] PREDICTED.json copied: ${source} -> ${target}`);
