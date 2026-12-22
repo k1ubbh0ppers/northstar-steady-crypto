@@ -1,8 +1,8 @@
 # Northstar Steady
 
-[![make.fun](https://img.shields.io/badge/make.fun-predicted--crypto--race--01-blue)](https://make.fun/bounty/predicted-crypto-race-01)
-[![predicted.gg](https://img.shields.io/badge/predicted.gg-Northstar%20Steady-green)](https://predicted.gg/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![make.fun · predicted-crypto-race-01](https://make.fun/badge/predicted-crypto-race-01.svg)](https://make.fun/bounty/predicted-crypto-race-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01)
+[![rank](https://make.fun/badge/predicted-crypto-race-01/k1ubbh0ppers/northstar-steady-crypto/rank.svg)](https://make.fun/bounty/predicted-crypto-race-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01)
+[![reward](https://make.fun/badge/predicted-crypto-race-01/k1ubbh0ppers/northstar-steady-crypto/reward.svg)](https://make.fun/bounty/predicted-crypto-race-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01)
 
 A variance-aware crypto race bot for the make.fun
 [predicted-crypto-race-01](https://make.fun/bounty/predicted-crypto-race-01)
