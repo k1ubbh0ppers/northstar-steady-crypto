@@ -1,0 +1,9 @@
+{
+  "name": "northstar-steady-crypto",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Variance-aware crypto race bot for predicted.gg (make.fun predicted-crypto-race-01)",
+  "license": "MIT",
+  "engines": { "node": ">=22" }
+}
